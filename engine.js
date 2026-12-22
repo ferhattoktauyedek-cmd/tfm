@@ -1,3 +1,24 @@
+if (typeof window.Decimal === 'undefined') {
+  class LocalDecimal {
+    constructor(v) { this.v = v instanceof LocalDecimal ? v.v : Number(v || 0); }
+    plus(x) { return new LocalDecimal(Number((this.v + new LocalDecimal(x).v).toFixed(10))); }
+    minus(x) { return new LocalDecimal(Number((this.v - new LocalDecimal(x).v).toFixed(10))); }
+    mul(x) { return new LocalDecimal(Number((this.v * new LocalDecimal(x).v).toFixed(10))); }
+    div(x) { const d = new LocalDecimal(x).v; return new LocalDecimal(d === 0 ? 0 : Number((this.v / d).toFixed(10))); }
+    gt(x) { return this.v > new LocalDecimal(x).v; }
+    gte(x) { return this.v >= new LocalDecimal(x).v; }
+    lt(x) { return this.v < new LocalDecimal(x).v; }
+    lte(x) { return this.v <= new LocalDecimal(x).v; }
+    eq(x) { return Math.abs(this.v - new LocalDecimal(x).v) < 1e-9; }
+    abs() { return new LocalDecimal(Math.abs(this.v)); }
+    comparedTo(x) { const b = new LocalDecimal(x).v; return this.v < b ? -1 : (this.v > b ? 1 : 0); }
+    toFixed(d) { return this.v.toFixed(d); }
+    toNumber() { return this.v; }
+    static min(a, b) { return new LocalDecimal(Math.min(new LocalDecimal(a).v, new LocalDecimal(b).v)); }
+    static max(a, b) { return new LocalDecimal(Math.max(new LocalDecimal(a).v, new LocalDecimal(b).v)); }
+  }
+  window.Decimal = LocalDecimal;
+}
 
 const SAMPLE_DATA = [
   { period: "2024-12", decision_date: "2025-01-03", cpi_pub: "2025-01-03", g_avg: 2980.00, u_avg: 34.95, g_close: 3010.00, u_close: 35.30, cpi: 1.03, net_dep: 3.65, mw: 22104.67 },

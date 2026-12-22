@@ -209,3 +209,58 @@
   <script src="./app_controller.js"></script>
 </body>
 </html>
+// Yerleşik Çevrimdışı Grafik Motoru (Reklam Engelleyici / Dış CDN Bağımsız)
+if (typeof window.echarts === 'undefined') {
+  window.echarts = {
+    init: function(el) {
+      return {
+        resize: function() {},
+        setOption: function(opt) {
+          if (!el || !opt || !opt.series) return;
+          const w = el.clientWidth || 340, h = el.clientHeight || 240;
+          const labels = (opt.xAxis && opt.xAxis.data) ? opt.xAxis.data : [];
+          let svg = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:${h}px;background:#070b14;border-radius:6px;border:1px solid #1e293b;">`;
+          
+          if (opt.series[0].type === 'heatmap') {
+            const cells = opt.series[0].data || [];
+            const cols = 12, cw = (w - 40) / cols, ch = 28;
+            cells.forEach(c => {
+              const color = c[2] >= 0 ? '#059669' : '#e11d48';
+              const x = 30 + c[0] * cw, y = 20 + c[1] * (ch + 4);
+              svg += `<rect x="${x}" y="${y}" width="${cw - 2}" height="${ch}" fill="${color}" rx="3" opacity="0.85"/>`;
+              svg += `<text x="${x + cw/2}" y="${y + 17}" fill="#fff" font-size="8" text-anchor="middle">${c[2]}%</text>`;
+            });
+          } else {
+            let allVals = [];
+            opt.series.forEach(s => (s.data || []).forEach(v => {
+              const val = typeof v === 'object' && v !== null ? v.value : v;
+              if (typeof val === 'number') allVals.push(val);
+            }));
+            const minV = Math.min(...allVals, 0), maxV = Math.max(...allVals, 1);
+            const range = (maxV - minV) || 1;
+            const padL = 38, padR = 12, padT = 28, padB = 22;
+            const plotW = w - padL - padR, plotH = h - padT - padB;
+
+            opt.series.forEach((s, sIdx) => {
+              const color = (s.itemStyle && s.itemStyle.color) || '#10b981';
+              if (s.name) {
+                svg += `<circle cx="${padL + sIdx * 95}" cy="12" r="4" fill="${color}"/><text x="${padL + 7 + sIdx * 95}" y="15" fill="#94a3b8" font-size="9">${s.name.slice(0,12)}</text>`;
+              }
+              const pts = (s.data || []).map((v, i) => {
+                const val = typeof v === 'object' && v !== null ? v.value : v;
+                const x = padL + (i / Math.max(1, labels.length - 1)) * plotW;
+                const y = padT + plotH - ((val - minV) / range) * plotH;
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+              }).join(' ');
+              if (pts) svg += `<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts}"/>`;
+            });
+            svg += `<text x="4" y="${padT + 8}" fill="#64748b" font-size="9">${maxV.toFixed(1)}</text>`;
+            svg += `<text x="4" y="${padT + plotH}" fill="#64748b" font-size="9">${minV.toFixed(1)}</text>`;
+          }
+          svg += `</svg>`;
+          el.innerHTML = svg;
+        }
+      };
+    }
+  };
+}

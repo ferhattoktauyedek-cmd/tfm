@@ -14,10 +14,37 @@
   <script>
     tailwind.config = { darkMode: 'class', theme: { extend: { colors: { navy: { 950: '#070b14', 900: '#0b1120', 800: '#111827' }, champagne: '#d4af37', mutedblue: '#60a5fa' } } } }
   </script>
-  <style>
-    body { background-color: #070b14; color: #e2e8f0; }
-    .num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  
+      <style>
+    * { box-sizing: border-box; }
+    body { background: #070b14; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; margin: 0; }
+    header { background: #0b1120; border-bottom: 1px solid #1e293b; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    h1 { font-size: 15px; margin: 0; color: #f8fafc; }
+    h2 { font-size: 12px; margin: 0 0 10px 0; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.5px; }
+    main { padding: 16px; max-width: 1400px; margin: 0 auto; }
+    section, .bg-navy-900 { background: #0b1120; border: 1px solid #1e293b; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+    .bg-navy-950 { background: #070b14; border: 1px solid #1e293b; border-radius: 6px; padding: 10px; }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    button, label.cursor-pointer { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    button.bg-emerald-600 { background: #059669; border-color: #10b981; font-weight: 600; }
+    button.bg-amber-600 { background: #d97706; border-color: #f59e0b; font-weight: 600; }
+    input, select { background: #070b14; color: #f8fafc; border: 1px solid #334155; padding: 6px 8px; border-radius: 6px; font-size: 12px; width: 100%; }
+    #kpi-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    #risk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td { padding: 7px 6px; border-bottom: 1px solid #1e293b; text-align: left; }
+    th { color: #94a3b8; background: #070b14; }
+    .text-right { text-align: right; }
+    .text-champagne { color: #d4af37; }
+    .text-emerald-400 { color: #34d399; }
+    .text-rose-400 { color: #fb7185; }
+    .text-mutedblue { color: #60a5fa; }
+    .hidden { display: none !important; }
+    .num { font-variant-numeric: tabular-nums; font-family: monospace; }
+    #detail-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 100%; max-width: 460px; background: #0b1120; border-left: 1px solid #334155; z-index: 99; padding: 16px; overflow-y: auto; }
   </style>
+
+  
 </head>
 <body class="min-h-screen flex flex-col">
 

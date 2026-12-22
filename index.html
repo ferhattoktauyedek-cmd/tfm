@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quant Research Lab Pro | Dinamik Enflasyon & Varlık Yönetimi</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="theme-color" content="#0b1120" />
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { navy: { 950: '#070b14', 900: '#0b1120', 800: '#111827' }, champagne: '#d4af37', mutedblue: '#60a5fa' } } } }
+  </script>
+  <style>
+    body { background-color: #070b14; color: #e2e8f0; }
+    .num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="bg-navy-900 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+    <div>
+      <h1 class="text-sm md:text-base font-semibold text-slate-100">DİNAMİK ENFLASYON & VARLIK YÖNETİMİ <span class="text-xs text-champagne ml-1">QUANT LAB PRO</span></h1>
+      <p class="text-[11px] text-slate-400">4 Stres Testi • TCMB EVDS Senkronizasyon • Karar Ağacı • PDF/Excel Raporlama</p>
+    </div>
+    <nav class="flex flex-wrap bg-navy-950 p-1 rounded border border-slate-800 text-xs gap-1">
+      <button onclick="switchWorkspace('lab')" id="tab-lab" class="px-3 py-1.5 rounded bg-slate-800 text-white font-medium">Simulation Lab</button>
+      <button onclick="switchWorkspace('live')" id="tab-live" class="px-3 py-1.5 rounded text-slate-400 hover:text-white">Live Market & EVDS</button>
+      <button onclick="switchWorkspace('data')" id="tab-data" class="px-3 py-1.5 rounded text-slate-400 hover:text-white">Veri Merkezi</button>
+      <button onclick="switchWorkspace('audit')" id="tab-audit" class="px-3 py-1.5 rounded text-slate-400 hover:text-white">Doğrulama</button>
+    </nav>
+  </header>
+
+  <main id="ws-lab" class="flex-1 p-4 max-w-[1600px] w-full mx-auto space-y-4">
+    <section class="bg-navy-900 border border-slate-800 rounded-lg p-4 space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+        <div class="md:col-span-2">
+          <label class="block text-[11px] text-slate-400 mb-1">Ekonomik Rejim / Kayıtlı Senaryo</label>
+          <select id="preset-select" onchange="selectPresetPeriod()" class="w-full bg-navy-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Hesaplama Modu</label>
+          <select id="calc-mode" class="w-full bg-navy-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs">
+            <option value="STRICT_PDF">Mod 1: PDF Birebir</option>
+            <option value="EXTENDED">Mod 2: Makas/Maliyetli</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Başlangıç (A.Ü.)</label>
+          <input id="init-mw" type="number" value="100" class="w-full bg-navy-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs num" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Aylık Gider (A.Ü.)</label>
+          <input id="exp-mw" type="number" value="1.5" step="0.1" class="w-full bg-navy-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs num" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Makas (%)</label>
+          <input id="spread-cost" type="number" value="0.0" step="0.1" class="w-full bg-navy-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs num" />
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-800/70">
+        <span id="preset-desc" class="text-[11px] text-slate-400">23 veri ayı / 22 çekim dönemi.</span>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="runFullSimulation()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs py-1.5 px-3 rounded">Simülasyonu Çalıştır</button>
+          <button onclick="saveCurrentAsScenario()" class="bg-slate-800 hover:bg-slate-700 text-xs py-1.5 px-3 rounded border border-slate-700">Senaryoyu Kaydet</button>
+          <button onclick="triggerPDFReport()" class="bg-amber-600 hover:bg-amber-500 text-white font-medium text-xs py-1.5 px-3 rounded">PDF Raporu</button>
+          <button onclick="exportExcelTable(simulationLogs)" class="bg-teal-700 hover:bg-teal-600 text-white text-xs py-1.5 px-3 rounded">Excel İndir</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3" id="kpi-cards"></section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-navy-900 border border-slate-800 rounded-lg p-4">
+        <h2 class="text-xs font-semibold uppercase text-slate-300 mb-2">Portföy Performansı & Strateji Karşılaştırması (A.Ü.)</h2>
+        <div id="chart-main" class="w-full h-[330px]"></div>
+      </div>
+      <div class="bg-navy-900 border border-slate-800 rounded-lg p-4">
+        <h2 class="text-xs font-semibold uppercase text-slate-300 mb-2">Zaman İçinde Varlık Dağılımı (%)</h2>
+        <div id="chart-allocation" class="w-full h-[330px]"></div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="bg-navy-900 border border-slate-800 rounded-lg p-4">
+        <h2 class="text-xs font-semibold uppercase text-slate-300 mb-2">Altın & USD Fiyatları + İşlem Noktaları</h2>
+        <div id="chart-prices" class="w-full h-[260px]"></div>
+      </div>
+      <div class="bg-navy-900 border border-slate-800 rounded-lg p-4">
+        <h2 class="text-xs font-semibold uppercase text-slate-300 mb-2">Aylık Performans Isı Haritası (Heatmap %)</h2>
+        <div id="chart-heatmap" class="w-full h-[260px]"></div>
+      </div>
+      <div class="bg-navy-900 border border-slate-800 rounded-lg p-4">
+        <h2 class="text-xs font-semibold uppercase text-slate-300 mb-2">Makro Rejim Zaman Çizelgesi</h2>
+        <div id="chart-regime" class="w-full h-[260px]"></div>
+      </div>
+    </section>
+
+    <section class="bg-navy-900 border border-slate-800 rounded-lg p-4">
+      <h2 class="text-xs font-semibold uppercase text-slate-300 mb-2">Kapsamlı Risk ve Performans Analizi <span class="text-slate-400 font-normal">(Formül detayı için metriğe tıklayın)</span></h2>
+      <div id="risk-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+    </section>
+
+    <section class="bg-navy-900 border border-slate-800 rounded-lg p-4 overflow-x-auto">
+      <h2 class="text-xs font-semibold uppercase text-slate-300 mb-2">Alternatif Yatırım Stratejileri Karşılaştırması</h2>
+      <table class="w-full text-left text-xs border-collapse">
+        <thead><tr class="border-b border-slate-800 text-slate-400"><th class="py-2 px-2">Strateji</th><th class="py-2 px-2 text-right">Başlangıç</th><th class="py-2 px-2 text-right">Çekilen</th><th class="py-2 px-2 text-right">Kalan</th><th class="py-2 px-2 text-right">Toplam Üretim</th></tr></thead>
+        <tbody id="benchmark-tbody" class="num divide-y divide-slate-800/60"></tbody>
+      </table>
+    </section>
+
+    <section class="bg-navy-900 border border-slate-800 rounded-lg p-4">
+      <h2 class="text-xs font-semibold uppercase text-slate-300 mb-2">Adım Adım Karar ve İşlem Geçmişi <span class="text-slate-400 font-normal">(Görsel Karar Ağacı için satıra tıklayın)</span></h2>
+      <div class="overflow-x-auto max-h-[380px]">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="sticky top-0 bg-navy-950 text-slate-400 border-b border-slate-800">
+            <tr><th class="py-2 px-2">Ay</th><th class="py-2 px-2">Karar Tarihi</th><th class="py-2 px-2">Rejim</th><th class="py-2 px-2">Senaryo</th><th class="py-2 px-2 text-right">Altın %</th><th class="py-2 px-2 text-right">USD %</th><th class="py-2 px-2 text-right">Mevd %</th><th class="py-2 px-2 text-right">TÜFE %</th><th class="py-2 px-2 text-right">Portföy</th><th class="py-2 px-2 text-right">A.Ü.</th></tr>
+          </thead>
+          <tbody id="history-tbody" class="num divide-y divide-slate-800/50"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <main id="ws-live" class="hidden flex-1 p-4 max-w-4xl w-full mx-auto space-y-4">
+    <div class="bg-navy-900 border border-slate-800 rounded-lg p-5 space-y-4">
+      <h2 class="text-sm font-semibold text-champagne">TCMB EVDS Otomatik Veri Çekme Merkezi</h2>
+      <p class="text-xs text-slate-400">evds2.tcmb.gov.tr üzerinden aldığınız ücretsiz API anahtarını girerek resmi Altın, Dolar ve Mevduat serilerini otomatik çekebilirsiniz.</p>
+      <div class="flex flex-col md:flex-row gap-2">
+        <input id="evds-api-key" type="password" placeholder="TCMB EVDS API Anahtarınız..." class="flex-1 bg-navy-950 border border-slate-700 rounded px-3 py-2 text-xs num" />
+        <button onclick="triggerEvdsAutoSync()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-4 py-2 rounded">Resmi Verileri Senkronize Et</button>
+      </div>
+      <div id="evds-status" class="text-xs text-slate-300 bg-navy-950 p-3 rounded border border-slate-800">Durum: Senkronizasyon bekleniyor.</div>
+    </div>
+  </main>
+
+  <main id="ws-data" class="hidden flex-1 p-4 max-w-4xl w-full mx-auto space-y-4">
+    <div class="bg-navy-900 border border-slate-800 rounded-lg p-5 space-y-4">
+      <h2 class="text-sm font-semibold text-slate-100">Yeni Ay Ekle & Kalıcı Veri Merkezi</h2>
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 text-xs">
+        <div><label class="text-slate-400">Dönem (YYYY-AA)</label><input id="m-period" placeholder="2026-12" class="w-full mt-1 bg-navy-950 border border-slate-700 rounded p-1.5 num" /></div>
+        <div><label class="text-slate-400">Karar Tarihi</label><input id="m-dec" placeholder="2027-01-04" class="w-full mt-1 bg-navy-950 border border-slate-700 rounded p-1.5 num" /></div>
+        <div><label class="text-slate-400">Altın Ort. (TL)</label><input id="m-gavg" type="number" step="0.01" class="w-full mt-1 bg-navy-950 border border-slate-700 rounded p-1.5 num" /></div>
+        <div><label class="text-slate-400">USD Ort. (TL)</label><input id="m-uavg" type="number" step="0.01" class="w-full mt-1 bg-navy-950 border border-slate-700 rounded p-1.5 num" /></div>
+        <div><label class="text-slate-400">Altın Kapanış</label><input id="m-gclose" type="number" step="0.01" class="w-full mt-1 bg-navy-950 border border-slate-700 rounded p-1.5 num" /></div>
+        <div><label class="text-slate-400">USD Kapanış</label><input id="m-uclose" type="number" step="0.01" class="w-full mt-1 bg-navy-950 border border-slate-700 rounded p-1.5 num" /></div>
+        <div><label class="text-slate-400">Aylık TÜFE (%)</label><input id="m-cpi" type="number" step="0.01" class="w-full mt-1 bg-navy-950 border border-slate-700 rounded p-1.5 num" /></div>
+        <div><label class="text-slate-400">Net Mevduat (%)</label><input id="m-dep" type="number" step="0.01" class="w-full mt-1 bg-navy-950 border border-slate-700 rounded p-1.5 num" /></div>
+        <div><label class="text-slate-400">Net Asgari Ücret</label><input id="m-mw" type="number" step="0.01" class="w-full mt-1 bg-navy-950 border border-slate-700 rounded p-1.5 num" /></div>
+        <div class="flex items-end"><button onclick="addManualMonthRecord()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-1.5 rounded font-medium">Kaydet & Güncelle</button></div>
+      </div>
+    </div>
+  </main>
+
+  <main id="ws-audit" class="hidden flex-1 p-4 max-w-4xl w-full mx-auto space-y-4">
+    <div class="bg-navy-900 border border-slate-800 rounded-lg p-5 space-y-3 text-xs text-slate-300">
+      <h2 class="text-sm font-semibold text-champagne">PDF Doğrulama & Teknik Denetim Raporu</h2>
+      <div class="p-3 bg-navy-950 rounded border border-slate-800"><strong>D3 (Haziran 2026 - 2-c-I):</strong> Kalan tutar %75 en çok büyüyene (Mevduat) ve %25 ortancaya (USD) dağıtılır.</div>
+      <div class="p-3 bg-navy-950 rounded border border-slate-800"><strong>D6 (Eşitlik Kuralları):</strong> TÜFE = Net Mevduat durumunda Rejim 1 uygulanır; Varlık = TÜFE durumunda enflasyonu yenemedi sayılır.</div>
+      <div class="p-3 bg-navy-950 rounded border border-slate-800"><strong>Look-Ahead Bias Koruması:</strong> Karar tarihi TÜFE yayım tarihinden önceyse simülasyon durdurulur.</div>
+    </div>
+  </main>
+
+  <aside id="detail-drawer" class="fixed inset-y-0 right-0 w-full md:w-[500px] bg-navy-900 border-l border-slate-800 shadow-2xl z-50 hidden flex-col">
+    <div class="p-4 border-b border-slate-800 flex justify-between items-center">
+      <h3 id="drawer-title" class="text-sm font-semibold text-champagne">Detay</h3>
+      <button onclick="closeDrawer()" class="text-slate-400 hover:text-white text-xs px-2 py-1 bg-slate-800 rounded">Kapat ✕</button>
+    </div>
+    <div id="drawer-content" class="p-4 overflow-y-auto flex-1 space-y-3"></div>
+  </aside>
+
+  <script src="./engine.js"></script>
+  <script src="./data_presets.js"></script>
+  <script src="./evds_sync.js"></script>
+  <script src="./charts_pro.js"></script>
+  <script src="./analytics_tree.js"></script>
+  <script src="./export_pro.js"></script>
+  <script src="./app_controller.js"></script>
+</body>
+</html>
